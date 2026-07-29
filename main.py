@@ -1,5 +1,6 @@
 from src.preprocessing import preprocess
 from src.vocabulary import build_vocabulary
+from src.dataset import generate_skipgram_pairs
 
 
 def main():
@@ -8,17 +9,16 @@ def main():
 
     word_to_index, index_to_word, word_counts = build_vocabulary(tokens)
 
-    print("\nVocabulary Size:", len(word_to_index))
+    pairs = generate_skipgram_pairs(tokens, word_to_index)
 
-    print("\nWord -> Index")
+    print(f"Total training pairs: {len(pairs)}")
 
-    for word, index in word_to_index.items():
-        print(f"{word:15} {index}")
+    print("\nFirst 20 pairs:\n")
 
-    print("\nMost Frequent Words")
-
-    for word, count in word_counts.most_common(5):
-        print(f"{word:15} {count}")
+    for center, context in pairs[:20]:
+        print(
+            f"{index_to_word[center]:<10} --> {index_to_word[context]}"
+        )
 
 
 if __name__ == "__main__":
