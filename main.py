@@ -2,29 +2,52 @@ from src.preprocessing import preprocess
 from src.vocabulary import build_vocabulary
 from src.dataset import generate_skipgram_pairs
 from src.model import SkipGramModel
-
+from src.trainer import Trainer
 
 def main():
 
     tokens = preprocess("data/corpus.txt")
 
-    word_to_index, index_to_word, word_counts = build_vocabulary(tokens)
+    word_to_index, index_to_word, _ = build_vocabulary(tokens)
 
     pairs = generate_skipgram_pairs(tokens, word_to_index)
 
     model = SkipGramModel(
         vocab_size=len(word_to_index),
-        embedding_dim=20
+        embedding_dim=10
     )
 
-    print("Vocabulary Size:", model.vocab_size)
-    print("Embedding Dimension:", model.embedding_dim)
+    center_index, context_index = pairs[0]
 
-    print("\nInput Embedding Matrix Shape")
-    print(model.W1.shape)
+    embedding, scores, probabilities = model.forward(center_index)
+    loss = model.compute_loss(
+    probabilities,
+    context_index
+    )
 
-    print("\nOutput Embedding Matrix Shape")
-    print(model.W2.shape)
+    print("\nCorrect Context Word:")
+    print(index_to_word[context_index])
+
+    print("\nLoss:")
+    print(loss)
+
+    print("Center Word:")
+    print(index_to_word[center_index])
+
+    print("\nEmbedding Shape:")
+    print(embedding.shape)
+
+    print("\nScores Shape:")
+    print(scores.shape)
+
+    print("\nProbability Sum:")
+    print(probabilities.sum())
+
+    print("\nPredicted Word:")
+
+    prediction = probabilities.argmax()
+
+    print(index_to_word[prediction])
 
 
 if __name__ == "__main__":
