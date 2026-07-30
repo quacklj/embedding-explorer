@@ -3,51 +3,83 @@ from src.vocabulary import build_vocabulary
 from src.dataset import generate_skipgram_pairs
 from src.model import SkipGramModel
 from src.trainer import Trainer
+from src.similarity import cosine_similarity
+
 
 def main():
-
+    # -----------------------------
+    # Preprocessing
+    # -----------------------------
     tokens = preprocess("data/corpus.txt")
 
-    word_to_index, index_to_word, _ = build_vocabulary(tokens)
+    # -----------------------------
+    # Build Vocabulary
+    # -----------------------------
+    word_to_index, index_to_word, word_counts = build_vocabulary(tokens)
 
-    pairs = generate_skipgram_pairs(tokens, word_to_index)
+    print(f"Vocabulary Size: {len(word_to_index)}")
+    print(f"Number of Training Pairs: {len(tokens)}")
 
+    # -----------------------------
+    # Generate Skip-Gram Pairs
+    # -----------------------------
+    pairs = generate_skipgram_pairs(
+        tokens,
+        word_to_index,
+        window_size=2
+    )
+
+    print(f"Generated {len(pairs)} skip-gram pairs.\n")
+
+    # -----------------------------
+    # Initialize Model
+    # -----------------------------
     model = SkipGramModel(
         vocab_size=len(word_to_index),
         embedding_dim=10
     )
 
-    center_index, context_index = pairs[0]
+    # -----------------------------
+    # Train Model
+    # -----------------------------
+    trainer = Trainer(model, pairs)
 
-    embedding, scores, probabilities = model.forward(center_index)
-    loss = model.compute_loss(
-    probabilities,
-    context_index
+    losses = trainer.train(
+        epochs=500,
+        learning_rate=0.05
     )
 
-    print("\nCorrect Context Word:")
-    print(index_to_word[context_index])
+    print("\nTraining Complete!\n")
 
-    print("\nLoss:")
-    print(loss)
+    # -----------------------------
+    # Cosine Similarity Examples
+    # -----------------------------
+    words_to_compare = [
+        ("cat", "dog"),
+        ("cat", "table"),
+        ("dog", "ball"),
+        ("mouse", "cat"),
+    ]
 
-    print("Center Word:")
-    print(index_to_word[center_index])
+    print("Cosine Similarities")
+    print("-" * 30)
 
-    print("\nEmbedding Shape:")
-    print(embedding.shape)
+    for word1, word2 in words_to_compare:
 
-    print("\nScores Shape:")
-    print(scores.shape)
+        if word1 in word_to_index and word2 in word_to_index:
 
-    print("\nProbability Sum:")
-    print(probabilities.sum())
+            embedding1 = model.get_embedding(word_to_index[word1])
+            embedding2 = model.get_embedding(word_to_index[word2])
 
-    print("\nPredicted Word:")
+            similarity = cosine_similarity(
+                embedding1,
+                embedding2
+            )
 
-    prediction = probabilities.argmax()
+            print(f"{word1:>8}  <->  {word2:<8}: {similarity:.4f}")
 
-    print(index_to_word[prediction])
+        else:
+            print(f"Skipping ({word1}, {word2}) - word not found in vocabulary.")
 
 
 if __name__ == "__main__":

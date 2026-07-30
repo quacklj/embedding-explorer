@@ -61,5 +61,12 @@ class SkipGramModel:
 
         # Update only the embedding of the center word
         self.W1[center_index] -= learning_rate * grad_embedding
+        
+    def get_embedding(self, word_index):
+        """
+        Return the learned embedding for a word.
+        """
+
+        return self.W1[word_index]
                 
                 
