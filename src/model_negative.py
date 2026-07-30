@@ -78,3 +78,49 @@ class SkipGramNegativeSampling:
         Return the learned input embedding for a word.
         """
         return self.W1[word_index]
+
+    def compute_loss(self, prediction, label):
+        """
+        Binary Cross Entropy Loss
+        """
+
+        epsilon = 1e-10
+
+        prediction = np.clip(
+            prediction,
+            epsilon,
+            1 - epsilon
+        )
+
+        loss = -(
+            label * np.log(prediction)
+            +
+            (1 - label) * np.log(1 - prediction)
+        )
+
+        return loss
+
+    def backward(
+    self,
+    center_index,
+    context_index,
+    center_embedding,
+    context_embedding,
+    prediction,
+    label,
+    learning_rate
+):
+        """
+        Backward pass for one training pair.
+        """
+
+        # prediction error
+        error = prediction - label
+
+        # gradients
+        grad_center = error * context_embedding
+        grad_context = error * center_embedding
+
+        # update embeddings
+        self.W1[center_index] -= learning_rate * grad_center
+        self.W2[context_index] -= learning_rate * grad_context

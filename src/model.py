@@ -22,18 +22,18 @@ class SkipGramModel:
 
         return exp / np.sum(exp)
 
-    def forward(self, center_index):
-        """
-        Perform one forward pass.
-        """
+    def forward(self, center_index, context_index):
 
-        embedding = self.W1[center_index]
+        center_embedding = self.W1[center_index]
 
-        scores = embedding @ self.W2
+        context_embedding = self.W2[:, context_index]
 
-        probabilities = self.softmax(scores)
+        score = np.dot(center_embedding, context_embedding)
 
-        return embedding, scores, probabilities
+        probability = self.sigmoid(score)
+
+        return center_embedding, context_embedding, probability
+        
     def compute_loss(self, probabilities, target_index):
         epsilon = 1e-10
         
@@ -61,12 +61,15 @@ class SkipGramModel:
 
         # Update only the embedding of the center word
         self.W1[center_index] -= learning_rate * grad_embedding
-        
+
     def get_embedding(self, word_index):
         """
         Return the learned embedding for a word.
         """
 
         return self.W1[word_index]
+
+    def sigmoid(self, x):
+        return 1 / (1 + np.exp(-x))
                 
                 
