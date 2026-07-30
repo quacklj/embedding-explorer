@@ -1,6 +1,7 @@
 from src.preprocessing import preprocess
 from src.vocabulary import build_vocabulary
 from src.dataset import generate_skipgram_pairs
+from src.model import SkipGramModel
 
 
 def main():
@@ -11,14 +12,19 @@ def main():
 
     pairs = generate_skipgram_pairs(tokens, word_to_index)
 
-    print(f"Total training pairs: {len(pairs)}")
+    model = SkipGramModel(
+        vocab_size=len(word_to_index),
+        embedding_dim=20
+    )
 
-    print("\nFirst 20 pairs:\n")
+    print("Vocabulary Size:", model.vocab_size)
+    print("Embedding Dimension:", model.embedding_dim)
 
-    for center, context in pairs[:20]:
-        print(
-            f"{index_to_word[center]:<10} --> {index_to_word[context]}"
-        )
+    print("\nInput Embedding Matrix Shape")
+    print(model.W1.shape)
+
+    print("\nOutput Embedding Matrix Shape")
+    print(model.W2.shape)
 
 
 if __name__ == "__main__":
