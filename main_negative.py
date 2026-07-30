@@ -1,11 +1,12 @@
 from src.preprocessing import preprocess
 from src.vocabulary import build_vocabulary
 from src.dataset import generate_skipgram_pairs
+from src.visualization import plot_embeddings
 
 from src.model_negative import SkipGramNegativeSampling
 from src.trainer_negative import TrainerNegative
 
-from src.similarity import cosine_similarity
+from src.similarity_search import find_most_similar
 
 
 def main():
@@ -41,7 +42,7 @@ def main():
     )
 
     # -----------------------------
-    # Train
+    # Train Model
     # -----------------------------
     trainer = TrainerNegative(
         model,
@@ -54,39 +55,41 @@ def main():
         num_negative_samples=5
     )
 
-    print("\nTraining Complete!\n")
+    print("\nTraining Complete!")
 
     # -----------------------------
-    # Similarity Test
+    # Most Similar Words
     # -----------------------------
-    comparisons = [
-        ("cat", "dog"),
-        ("cat", "table"),
-        ("dog", "ball"),
-        ("mouse", "cat"),
-    ]
-
-    print("Cosine Similarities")
+    print("\nMost Similar Words")
     print("-" * 35)
 
-    for word1, word2 in comparisons:
+    query_words = [
+        "cat",
+        "dog",
+        "mouse",
+        "ball"
+    ]
 
-        vec1 = model.get_embedding(
-            word_to_index[word1]
+    for word in query_words:
+
+        print(f"\n{word.upper()}")
+
+        results = find_most_similar(
+            model,
+            word,
+            word_to_index,
+            index_to_word,
+            top_k=5
         )
 
-        vec2 = model.get_embedding(
-            word_to_index[word2]
-        )
+        for similar_word, score in results:
+            print(f"{similar_word:<12} {score:.4f}")
 
-        similarity = cosine_similarity(
-            vec1,
-            vec2
-        )
-
-        print(
-            f"{word1:>8} <-> {word2:<8}: {similarity:.4f}"
-        )
+    plot_embeddings(
+    model,
+    word_to_index,
+    index_to_word
+    )
 
 
 if __name__ == "__main__":
